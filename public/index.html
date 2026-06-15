@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="AI Translate — Instantly translate text across 130+ languages with a beautiful, fast interface powered by Google Cloud."/>
+  <meta name="theme-color" content="#080818"/>
+  <title>AI Translate — AI Language Translator</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <!-- Flag Icons (SVG flags, works on all OS including Windows) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css"/>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+
+<!-- ═══ App Shell ════════════════════════════════════════════════ -->
+<div class="shell">
+
+  <!-- ─── Header ──────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-icon">
+        <img src="logo.png" alt="AI Translate Logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+        <div class="brand-icon-ring"></div>
+      </div>
+      <div class="brand-copy">
+        <h1 class="brand-name">AI Translate</h1>
+        <p class="brand-sub">Language Translator</p>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="pill-badges">
+        <span class="pill pill-green">
+          <span class="pill-dot"></span>Live
+        </span>
+        <span class="pill pill-blue">
+          <i class="fa-brands fa-google"></i> Powered
+        </span>
+      </div>
+    </div>
+
+    <nav class="header-stats">
+      <div class="hstat">
+        <span class="hstat-val" id="langCount">—</span>
+        <span class="hstat-key">Languages</span>
+      </div>
+      <div class="hstat-sep"></div>
+      <div class="hstat">
+        <span class="hstat-val">Dynamic</span>
+        <span class="hstat-key">Char limit</span>
+      </div>
+      <div class="hstat-sep"></div>
+      <div class="hstat">
+        <span class="hstat-val">Free</span>
+        <span class="hstat-key">Tier</span>
+      </div>
+      <div class="hstat-sep"></div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <i class="fa-regular fa-moon"></i>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ─── Main Translator ─────────────────────────────────────── -->
+  <main class="translator" role="main">
+
+    <!-- Language Bar -->
+    <div class="lang-bar">
+
+      <!-- Source Language Picker -->
+      <div class="lang-picker" id="srcPicker">
+        <div class="lp-label">
+          <i class="fa-solid fa-microphone-lines"></i>
+          <span>Translate from</span>
+        </div>
+        <div class="lp-trigger" id="srcTrigger" role="combobox" aria-expanded="false" aria-haspopup="listbox">
+          <span class="lp-flag" id="srcFlag"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="text" class="lp-input" id="srcInput"
+                 value="Detect Language"
+                 placeholder="Search language…"
+                 autocomplete="off" spellcheck="false"
+                 aria-label="Search or select source language"
+                 readonly />
+          <i class="fa-solid fa-chevron-down lp-caret"></i>
+        </div>
+        <div class="lp-dropdown" id="srcDropdown" role="listbox" aria-label="Select source language">
+          <ul class="lp-list" id="srcList" role="listbox"></ul>
+        </div>
+      </div>
+
+      <!-- Swap Button -->
+      <button class="swap-btn" id="swapBtn" aria-label="Swap languages" title="Swap languages (Alt+S)">
+        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+        <span class="swap-ripple"></span>
+      </button>
+
+      <!-- Target Language Picker -->
+      <div class="lang-picker" id="tgtPicker">
+        <div class="lp-label">
+          <i class="fa-solid fa-volume-high"></i>
+          <span>Translate to</span>
+        </div>
+        <div class="lp-trigger" id="tgtTrigger" role="combobox" aria-expanded="false" aria-haspopup="listbox">
+          <span class="lp-flag" id="tgtFlag"><span class="fi fi-es"></span></span>
+          <input type="text" class="lp-input" id="tgtInput"
+                 value="Spanish"
+                 placeholder="Search language…"
+                 autocomplete="off" spellcheck="false"
+                 aria-label="Search or select target language"
+                 readonly />
+          <i class="fa-solid fa-chevron-down lp-caret"></i>
+        </div>
+        <div class="lp-dropdown" id="tgtDropdown" role="listbox" aria-label="Select target language">
+          <ul class="lp-list" id="tgtList" role="listbox"></ul>
+        </div>
+      </div>
+
+    </div><!-- /lang-bar -->
+
+    <!-- Detected language notice -->
+    <div class="detect-notice" id="detectNotice" aria-live="polite"></div>
+
+    <!-- Text Workspace -->
+    <div class="workspace">
+
+      <!-- Source Box -->
+      <div class="tbox tbox-src" id="srcBox">
+        <div class="tbox-header">
+          <span class="tbox-label">Source text</span>
+          <div class="tbox-actions">
+            <button class="action-btn action-speak" id="speakSrcBtn" title="Listen to source text" disabled>
+              <i class="fa-solid fa-volume-high"></i><span>Listen</span>
+            </button>
+            <button class="action-btn" id="pasteBtn" title="Paste (Ctrl+Shift+V)">
+              <i class="fa-regular fa-clipboard"></i><span>Paste</span>
+            </button>
+            <button class="action-btn action-danger" id="clearBtn" title="Clear (Esc)">
+              <i class="fa-solid fa-xmark"></i><span>Clear</span>
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="sourceText"
+          class="tbox-area"
+          placeholder="Type or paste text to translate…"
+          spellcheck="true"
+          aria-label="Text to translate"
+        ></textarea>
+        <div class="tbox-footer">
+          <span class="char-counter" id="charCount" style="display: none;"></span>
+          <span class="shortcut-hint">Ctrl+Enter to translate</span>
+        </div>
+      </div>
+
+      <!-- Center Actions -->
+      <div class="workspace-center">
+        <button class="translate-btn" id="translateBtn" aria-label="Translate (Ctrl+Enter)">
+          <span class="tbtn-idle">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Translate</span>
+          </span>
+          <span class="tbtn-loading">
+            <span class="ldot"></span>
+            <span class="ldot"></span>
+            <span class="ldot"></span>
+          </span>
+          <div class="tbtn-shine"></div>
+        </button>
+      </div>
+
+      <!-- Output Box -->
+      <div class="tbox tbox-out" id="outBox">
+        <div class="tbox-header">
+          <span class="tbox-label">Translation</span>
+          <div class="tbox-actions">
+            <button class="action-btn action-speak" id="speakOutBtn" title="Listen to translation" disabled>
+              <i class="fa-solid fa-volume-high"></i><span>Listen</span>
+            </button>
+            <button class="action-btn action-copy" id="copyBtn" title="Copy (Ctrl+Shift+C)" disabled>
+              <i class="fa-regular fa-copy"></i><span>Copy</span>
+            </button>
+          </div>
+        </div>
+        <div
+          id="outputArea"
+          class="tbox-area tbox-output"
+          role="region"
+          aria-label="Translated text"
+          aria-live="polite"
+        >
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">
+              <i class="fa-solid fa-language"></i>
+            </div>
+            <p>Your translation will appear here</p>
+            <span>Start typing and press Translate</span>
+          </div>
+        </div>
+        <div class="tbox-footer">
+          <span class="word-count" id="wordCount"></span>
+          <span class="api-used-label" id="apiUsed"></span>
+          <span class="copy-status" id="copyStatus" aria-live="assertive"></span>
+        </div>
+      </div>
+
+    </div><!-- /workspace -->
+
+  </main>
+
+  <!-- ─── Footer ──────────────────────────────────────────────── -->
+  <footer class="footer">
+    <span>&copy; 2026 <strong>devTech Solutions</strong>. All rights reserved.</span>
+    <span>Designed with <i class="fa-solid fa-heart"></i> by <strong>Purna Sai</strong></span>
+    <span>Powered by <strong>Google Cloud Translation</strong> · <span class="footer-ver">v3.0</span></span>
+  </footer>
+
+</div><!-- /shell -->
+
+<!-- Toast -->
+<div class="toast-stack" id="toastStack" aria-live="assertive"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
